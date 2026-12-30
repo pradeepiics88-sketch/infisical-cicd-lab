@@ -28,9 +28,9 @@ jobs:
 
       - name: Validate secret retrieval
         run: |
-          if [ -n "${APP_MESSAGE:-}" ]; then
-            echo "SUCCESS: Secret retrieved from Infisical"
+          if [ "$APP_MESSAGE" = "Infisical_CICD_Version2" ]; then
+            echo "SUCCESS: Latest demo secret retrieved"
           else
-            echo "FAILED: Secret not available"
+            echo "FAILED: Expected demo secret not retrieved"
             exit 1
           fi
