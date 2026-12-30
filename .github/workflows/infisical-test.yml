@@ -1,0 +1,36 @@
+name: Infisical Secret Retrieval Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  test-secrets:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Retrieve secrets from Infisical
+        uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d
+        with:
+          method: "oidc"
+          identity-id: ${{ vars.INFISICAL_IDENTITY_ID }}
+          project-id: ${{ vars.INFISICAL_PROJECT_ID }}
+          domain: "https://app.infisical.com"
+          oidc-audience: "infisical-cicd-lab"
+          env-slug: "dev"
+          secret-path: "/cicd-demo"
+          secret-name: "APP_MESSAGE"
+          export-type: "env"
+          include-imports: "false"
+
+      - name: Validate secret retrieval
+        run: |
+          if [ -n "${APP_MESSAGE:-}" ]; then
+            echo "SUCCESS: Secret retrieved from Infisical"
+          else
+            echo "FAILED: Secret not available"
+            exit 1
+          fi
